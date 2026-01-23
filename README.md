@@ -15,11 +15,11 @@ Small, sweet, and dependable for tiny codebases 🍬
 ## Install 🧸
 
 ```bash
-npm i @krataib/lyney
+npm i lyney
 ```
 
 ```bash
-bun add @krataib/lyney
+bun add lyney
 ```
 
 ## Quick Start 🌷
