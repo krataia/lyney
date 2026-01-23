@@ -18,9 +18,7 @@ export type TupleResult<T, E = Error> = [E, null] | [null, T];
  * @typeParam T - Success value type.
  * @typeParam E - Error type.
  */
-export type Result<T, E = Error> =
-  | { ok: true; data: T }
-  | { ok: false; error: E };
+export type Result<T, E = Error> = { ok: true; data: T } | { ok: false; error: E };
 
 /**
  * Wrap a Promise into a tuple: [error, data].
@@ -33,14 +31,12 @@ export type Result<T, E = Error> =
  * @remarks
  * This function never throws. Errors are returned as values.
  */
-export async function to<T, E = Error>(
-  promise: Promise<T>,
-): Promise<TupleResult<T, E>> {
-  try {
-    return [null, await promise];
-  } catch (e) {
-    return [e as E, null];
-  }
+export async function to<T, E = Error>(promise: Promise<T>): Promise<TupleResult<T, E>> {
+    try {
+        return [null, await promise];
+    } catch (e) {
+        return [e as E, null];
+    }
 }
 
 /**
@@ -57,15 +53,15 @@ export async function to<T, E = Error>(
  * This mutates the error object. Intended for small projects.
  */
 export async function toCtx<T, E = Error, X extends object = {}>(
-  promise: Promise<T>,
-  context: X,
+    promise: Promise<T>,
+    context: X
 ): Promise<TupleResult<T, E & X>> {
-  try {
-    return [null, await promise];
-  } catch (e) {
-    const err = Object.assign(e as object, context) as E & X;
-    return [err, null];
-  }
+    try {
+        return [null, await promise];
+    } catch (e) {
+        const err = Object.assign(e as object, context) as E & X;
+        return [err, null];
+    }
 }
 
 /**
@@ -79,14 +75,12 @@ export async function toCtx<T, E = Error, X extends object = {}>(
  * @remarks
  * This style is explicit and avoids tuple index confusion.
  */
-export async function toResult<T, E = Error>(
-  promise: Promise<T>,
-): Promise<Result<T, E>> {
-  try {
-    return { ok: true, data: await promise };
-  } catch (e) {
-    return { ok: false, error: e as E };
-  }
+export async function toResult<T, E = Error>(promise: Promise<T>): Promise<Result<T, E>> {
+    try {
+        return { ok: true, data: await promise };
+    } catch (e) {
+        return { ok: false, error: e as E };
+    }
 }
 
 /**
@@ -103,13 +97,13 @@ export async function toResult<T, E = Error>(
  * This mutates the error object. Intended for small projects.
  */
 export async function toResultCtx<T, E = Error, X extends object = {}>(
-  promise: Promise<T>,
-  context: X,
+    promise: Promise<T>,
+    context: X
 ): Promise<Result<T, E & X>> {
-  try {
-    return { ok: true, data: await promise };
-  } catch (e) {
-    const err = Object.assign(e as object, context) as E & X;
-    return { ok: false, error: err };
-  }
+    try {
+        return { ok: true, data: await promise };
+    } catch (e) {
+        const err = Object.assign(e as object, context) as E & X;
+        return { ok: false, error: err };
+    }
 }
