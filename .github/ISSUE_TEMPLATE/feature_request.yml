@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose something lyney should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What can you not do today, or what is painful? Start from the problem, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What do you do today?
+      description: The workaround and what it costs (boilerplate, a dependency, a bug risk).
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: A sketch of the function and its signature, if you have one. Keep it in lyney's vocabulary (to*, *Result, plain data — no classes).
+      placeholder: |
+        const [err, data] = await toTimeout(fetchUser(id), 5000);
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other libraries or shapes that already solve this, and why they do not fit here.
