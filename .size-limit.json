@@ -1,0 +1,38 @@
+[
+  {
+    "limit": "2 kB",
+    "path": "dist/index.js",
+    "running": false,
+    "gzip": true
+  },
+  {
+    "limit": "1 kB",
+    "path": "dist/to.js",
+    "running": false,
+    "gzip": true
+  },
+  {
+    "limit": "1 kB",
+    "path": "dist/to-result.js",
+    "running": false,
+    "gzip": true
+  },
+  {
+    "limit": "1 kB",
+    "path": "dist/combine.js",
+    "running": false,
+    "gzip": true
+  },
+  {
+    "limit": "1 kB",
+    "path": "dist/try-sync.js",
+    "running": false,
+    "gzip": true
+  },
+  {
+    "limit": "1 kB",
+    "path": "dist/result.js",
+    "running": false,
+    "gzip": true
+  }
+]
