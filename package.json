@@ -1,21 +1,109 @@
 {
   "name": "lyney",
   "version": "2.0.1",
+  "description": "Tiny zero-dependency TypeScript helpers that turn promise rejections into [error, data] tuples and { ok } results — no try/catch required.",
   "type": "module",
   "private": false,
+  "license": "MIT",
+  "author": "KrataiB",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krataia/lyney.git"
+  },
+  "homepage": "https://github.com/krataia/lyney#readme",
+  "bugs": {
+    "url": "https://github.com/krataia/lyney/issues"
+  },
+  "keywords": [
+    "promise",
+    "async",
+    "await",
+    "error-handling",
+    "try-catch",
+    "result",
+    "typescript",
+    "zero-dependencies",
+    "tiny",
+    "esm",
+    "tuple",
+    "await-to-js"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "default": "./dist/index.js"
+    },
+    "./to": {
+      "import": {
+        "types": "./dist/to.d.ts",
+        "default": "./dist/to.js"
+      },
+      "require": {
+        "types": "./dist/to.d.cts",
+        "default": "./dist/to.cjs"
+      },
+      "default": "./dist/to.js"
+    },
+    "./to-result": {
+      "import": {
+        "types": "./dist/to-result.d.ts",
+        "default": "./dist/to-result.js"
+      },
+      "require": {
+        "types": "./dist/to-result.d.cts",
+        "default": "./dist/to-result.cjs"
+      },
+      "default": "./dist/to-result.js"
+    },
+    "./all": {
+      "import": {
+        "types": "./dist/combine.d.ts",
+        "default": "./dist/combine.js"
+      },
+      "require": {
+        "types": "./dist/combine.d.cts",
+        "default": "./dist/combine.cjs"
+      },
+      "default": "./dist/combine.js"
+    },
+    "./try-sync": {
+      "import": {
+        "types": "./dist/try-sync.d.ts",
+        "default": "./dist/try-sync.js"
+      },
+      "require": {
+        "types": "./dist/try-sync.d.cts",
+        "default": "./dist/try-sync.cjs"
+      },
+      "default": "./dist/try-sync.js"
+    },
+    "./result": {
+      "import": {
+        "types": "./dist/result.d.ts",
+        "default": "./dist/result.js"
+      },
+      "require": {
+        "types": "./dist/result.d.cts",
+        "default": "./dist/result.cjs"
+      },
+      "default": "./dist/result.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "engines": {
@@ -23,15 +111,25 @@
   },
   "scripts": {
     "build": "tsup",
+    "check:package": "npm pack --dry-run && publint --strict && attw --pack . --profile node16",
     "dev": "tsup --watch",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "npm run build && npm run check:package",
     "publish": "npm publish",
-    "publish:patch": "npm version patch && npm publish",
+    "publish:major": "npm version major && npm publish",
     "publish:minor": "npm version minor && npm publish",
-    "publish:major": "npm version major && npm publish"
+    "publish:patch": "npm version patch && npm publish",
+    "size": "size-limit",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@size-limit/preset-app": "^14.3.0",
+    "publint": "^0.3.25",
+    "size-limit": "^14.3.0",
     "tsup": "^8.5.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }
