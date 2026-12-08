@@ -1,0 +1,78 @@
+name: Release
+
+# Publish lyney to npm when a version tag is pushed.
+#
+# How to cut a release:
+#   1. Bump the version in package.json + package-lock.json and update
+#      CHANGELOG.md (move [Unreleased] to [x.y.z] - YYYY-MM-DD).
+#   2. Commit, push to main, then: git tag v2.1.0 && git push origin v2.1.0
+#   3. This workflow runs on the tag: it re-runs every gate, verifies the
+#      tag matches package.json, and publishes to npm.
+#
+# Authentication: reads the npm token from the NPM_TOKEN GitHub Actions
+# secret (repo Settings > Secrets and variables > Actions > NPM_TOKEN).
+# Create it on npmjs.com as a granular token with publish access to the
+# lyney package and "Bypass two-factor authentication" enabled, otherwise
+# `npm publish` stops at an OTP prompt CI cannot answer.
+#
+# NOTE (Dec 2026): npm is deprecating direct publishing with 2FA-bypass
+# tokens — they lose the ability to publish directly around January 2027
+# (GitHub changelog 2026-07-08). The replacement is npm trusted
+# publishing (OIDC, no stored secret). This workflow already requests
+# `id-token: write` and publishes with --provenance, so migrating later
+# is a small change: configure a trusted publisher for lyney on npmjs.com
+# (GitHub Actions, repo krataia/lyney, workflow file release.yml), then
+# remove NODE_AUTH_TOKEN from the publish step.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+
+      # Every gate must pass on the tagged commit before anything publishes.
+      - run: npm run typecheck
+      - run: npm run lint --if-present
+      - run: npm test
+      - run: npm run build
+      - run: npm run smoke
+      - run: npm run check:package
+      - run: npm run size
+
+      - name: Verify tag matches package.json version
+        run: |
+          pkg_version=$(node -p "require('./package.json').version")
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ "$pkg_version" != "$tag_version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $pkg_version"
+            exit 1
+          fi
+          echo "Releasing lyney@$pkg_version"
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

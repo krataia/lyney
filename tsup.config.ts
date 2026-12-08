@@ -8,6 +8,7 @@ export default defineConfig({
     "src/combine.ts",
     "src/try-sync.ts",
     "src/result.ts",
+    "src/timeout.ts",
   ],
   format: ["esm", "cjs"],
   dts: true,

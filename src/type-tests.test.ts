@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { expectTypeOf } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { toAll, toAllSettled, toResultAll } from "./combine.js";
-import { trySync } from "./try-sync.js";
 import { map } from "./result.js";
+import { TimeoutError, toTimeout } from "./timeout.js";
+import { to, toCtx } from "./to.js";
+import { toResult, toResultCtx } from "./to-result.js";
+import { trySync } from "./try-sync.js";
 import type { Result, TupleResult } from "./types.js";
 
 /**
@@ -47,5 +49,37 @@ describe("types", () => {
             expectTypeOf(result.error).toEqualTypeOf<Error>();
         }
         expect(true).toBe(true);
+    });
+
+    it("signal option is accepted by every to* function without changing the result type", () => {
+        const signal = new AbortController().signal;
+        expectTypeOf(to(Promise.resolve(1), { signal })).toEqualTypeOf<Promise<TupleResult<number, Error>>>();
+        expectTypeOf(toCtx(Promise.resolve(1), { action: "x" }, { signal })).toEqualTypeOf<
+            Promise<TupleResult<number, Error & { action: string }>>
+        >();
+        expectTypeOf(toResult(Promise.resolve(1), { signal })).toEqualTypeOf<Promise<Result<number, Error>>>();
+        expectTypeOf(toResultCtx(Promise.resolve(1), { action: "x" }, { signal })).toEqualTypeOf<
+            Promise<Result<number, Error & { action: string }>>
+        >();
+        expectTypeOf(toAll([Promise.resolve(1)], { signal })).toEqualTypeOf<Promise<TupleResult<[number], Error>>>();
+    });
+
+    it("toTimeout accepts a number or an options object and returns a TupleResult", () => {
+        const signal = new AbortController().signal;
+        expectTypeOf(toTimeout(Promise.resolve(1), 5_000)).toEqualTypeOf<Promise<TupleResult<number, Error>>>();
+        expectTypeOf(toTimeout(Promise.resolve(1), { ms: 5_000, signal })).toEqualTypeOf<
+            Promise<TupleResult<number, Error>>
+        >();
+        expectTypeOf(toTimeout(Promise.resolve(1), { ms: 5_000, fallback: () => 2 })).toEqualTypeOf<
+            Promise<TupleResult<number, Error>>
+        >();
+        expectTypeOf(toTimeout(Promise.resolve(1), { ms: 5_000, fallback: async () => 2 })).toEqualTypeOf<
+            Promise<TupleResult<number, Error>>
+        >();
+    });
+
+    it("TimeoutError is an Error", () => {
+        expectTypeOf(new TimeoutError(100)).toEqualTypeOf<TimeoutError>();
+        expectTypeOf(new TimeoutError(100)).toMatchTypeOf<Error>();
     });
 });

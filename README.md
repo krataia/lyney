@@ -39,7 +39,7 @@ console.log(user.name);
 - Zero runtime dependencies
 - ESM and CJS builds with full TypeScript types
 - Two styles: a tuple `[error, data]` or a result object `{ ok, data | error }`
-- Small footprint — the whole package is 939 B min+gz, and each
+- Small footprint — the whole package is 1.76 kB min+gz, and each
   family imports separately for less (measured with
   [size-limit](https://github.com/ai/size-limit) in CI)
 - No global pollution and no `Promise.prototype` extension
@@ -50,6 +50,7 @@ console.log(user.name);
 | --- | --- | --- |
 | `to(promise)` | `[error, data]` | You want the shortest check |
 | `toCtx(promise, context)` | `[error, data]` | You want extra fields on the error |
+| `toTimeout(promise, ms)` | `[error, data]` | You want a deadline — `TimeoutError` on expiry |
 | `toResult(promise)` | `{ ok, data \| error }` | You want an explicit result object |
 | `toResultCtx(promise, context)` | `{ ok, data \| error }` | You want a result object with extra error context |
 | `toAll(promises)` | `[error, values]` | You want several promises, failing fast |
@@ -69,7 +70,8 @@ console.log(user.name);
 All the `to*` functions return a promise that resolves instead of
 throwing for a rejected input promise. Non-`Error` rejections are
 normalized to an `Error`, with the original value kept as the
-error's `cause`.
+error's `cause`. Every `to*` function also accepts an optional
+`{ signal }` — see [Cancellation with `AbortSignal`](#cancellation-with-abortsignal).
 
 ### `to(promise)`
 
@@ -105,6 +107,76 @@ if (err) console.error(err.message, err.action, err.userId);
 ```
 
 Context is attached to a copy of the error; the original error is not mutated.
+
+### `toTimeout(promise, ms)`
+
+Like `to`, but with a deadline: if the promise does not settle
+within `ms`, the error slot holds a `TimeoutError`
+(`err instanceof TimeoutError`, `err.name === "TimeoutError"`).
+It lives in the `lyney/timeout` family and is also re-exported
+from the root, so `import { toTimeout } from "lyney"` works too.
+The three outcomes stay distinguishable — timeout (`TimeoutError`),
+caller abort (`signal.reason`), and the operation's own error
+(normalized as in `to`).
+
+```ts
+import { TimeoutError, toTimeout } from "lyney";
+
+const [err, user] = await toTimeout(fetchUser("u1"), 5_000);
+if (err instanceof TimeoutError) return console.error("timed out");
+if (err) return console.error(err.message);
+```
+
+The options form adds a caller signal and a fallback value for
+timeouts:
+
+```ts
+const [err, user] = await toTimeout(fetchUser("u1"), {
+  ms: 5_000,
+  signal: controller.signal,
+  fallback: () => cachedUser, // may be async or throw; never masks an abort
+});
+```
+
+**Racing does not cancel the loser.** Like `Promise.race`, this
+rejects the wrapper on time, but the underlying promise keeps
+running, holding sockets and producing side-effects. For `fetch`,
+prefer passing `AbortSignal.timeout(ms)` into the operation itself
+so the work actually stops; use this wrapper only for promises that
+cannot accept a signal. `Infinity` means "no timeout". Delays past
+2^31 - 1 ms (~24.9 days, the `setTimeout` ceiling) return a
+`RangeError` instead of overflowing.
+
+### Cancellation with `AbortSignal`
+
+Every `to*` function accepts an optional `{ signal }` as its last
+argument (`to(promise, { signal })`,
+`toCtx(promise, context, { signal })`,
+`toAll(promises, { signal })`, and so on):
+
+```ts
+import { to } from "lyney";
+
+const controller = new AbortController();
+const [err, user] = await to(fetchUser("u1"), { signal: controller.signal });
+if (err?.name === "AbortError") return console.log("cancelled");
+```
+
+If the signal is already aborted, the function returns
+`signal.reason` immediately without awaiting the promise. If it
+aborts while waiting, the error slot holds `signal.reason` as-is —
+never a normalized `Error`, never masked by a `toTimeout` fallback.
+The abort listener is removed when the promise settles, so waiting
+never leaks a listener onto a long-lived signal.
+
+Best-effort only: a signal cannot cancel arbitrary work. It only
+cancels work that listens to it; a promise that ignores the signal
+still resolves normally when it settles. If you have several
+signals, combine them first with `AbortSignal.any()` (Node 20.3+)
+and pass the combined signal. One exception: `toAllSettled` has no
+error slot, so a caller abort rejects it with `signal.reason`
+instead of waiting; `toResultAllSettled` reports the same abort as
+`{ ok: false, error: signal.reason }`.
 
 ### `toResult(promise)`
 
@@ -203,15 +275,23 @@ Import one family instead of the whole package. The root import
 
 | Import | Contains | Size (min+gz, size-limit) |
 | --- | --- | --- |
-| `lyney` | Everything | 939 B |
-| `lyney/to` | `to`, `toCtx` | 518 B |
-| `lyney/to-result` | `toResult`, `toResultCtx` | 534 B |
-| `lyney/all` | `toAll`, `toAllSettled`, `toResultAll`, `toResultAllSettled` | 412 B |
+| `lyney` | Everything | 1.76 kB |
+| `lyney/to` | `to`, `toCtx` | 824 B |
+| `lyney/timeout` | `toTimeout`, `TimeoutError` | 1.00 kB — exactly at the 1 kB budget |
+| `lyney/to-result` | `toResult`, `toResultCtx` | 838 B |
+| `lyney/all` | `toAll`, `toAllSettled`, `toResultAll`, `toResultAllSettled` | 744 B |
 | `lyney/try-sync` | `trySync` | 241 B |
 | `lyney/result` | `map`, `mapErr`, `andThen`, `orElse`, `match`, `unwrapOr`, `unwrapOrElse`, `unwrap` | 304 B |
 
+`toTimeout` and `TimeoutError` live in their own `lyney/timeout`
+family (split out of `lyney/to` so each family stays inside its
+1 kB budget); both names are still re-exported from the root.
+Note the `timeout` family sits exactly at its budget (1,000 B),
+so any future addition there needs a size check first.
+
 ```ts
 import { to } from "lyney/to";
+import { toTimeout } from "lyney/timeout";
 import { toAllSettled } from "lyney/all";
 const { to } = require("lyney/to"); // CJS subpaths work too
 ```
@@ -259,6 +339,25 @@ for (const result of results) {
 }
 ```
 
+### Timeout with a cached fallback
+
+```ts
+import { TimeoutError, toTimeout } from "lyney";
+
+const [err, user] = await toTimeout(fetchUser("u1"), {
+  ms: 5_000,
+  fallback: () => cachedUser("u1"),
+});
+if (err instanceof TimeoutError) return console.error("no data and no cache");
+if (err) return console.error(err.message);
+// `user` is the live value, or the cached one when the fetch timed out.
+console.log(user.name);
+```
+
+For `fetch`, prefer `AbortSignal.timeout(ms)` passed into the call
+itself — it stops the request, while `toTimeout` only stops waiting
+for it.
+
 ## Comparison
 
 | Library | Approach | When to choose it |
@@ -279,6 +378,7 @@ for (const result of results) {
 ```bash
 npm install
 npm test        # Vitest: runtime + type tests
+npm run lint    # Biome: lint + format check
 npm run build   # tsup: ESM + CJS + types
 npm run smoke   # post-build check: import the built package by name
 npm run check:package  # npm pack --dry-run, publint, attw

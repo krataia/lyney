@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Result } from "./types.js";
 import { andThen, map, mapErr, match, orElse, unwrap, unwrapOr, unwrapOrElse } from "./result.js";
+import type { Result } from "./types.js";
 
 // Fixtures are functions, not values: a `const`/`let` holding a literal
 // Result would be narrowed by control-flow analysis to a single union
@@ -75,9 +75,7 @@ describe("orElse", () => {
 describe("match", () => {
     it("runs the ok handler on success and the err handler on failure", () => {
         expect(match(okResult(), { ok: (v) => `got ${v}`, err: () => "failed" })).toBe("got 21");
-        expect(match(errResult(), { ok: (v) => `got ${v}`, err: (e) => `failed: ${e.message}` })).toBe(
-            "failed: boom"
-        );
+        expect(match(errResult(), { ok: (v) => `got ${v}`, err: (e) => `failed: ${e.message}` })).toBe("failed: boom");
     });
 });
 
@@ -95,7 +93,7 @@ describe("unwrapOr / unwrapOrElse", () => {
             unwrapOrElse(okResult(), () => {
                 calls += 1;
                 return 99;
-            })
+            }),
         ).toBe(21);
         expect(calls).toBe(0);
     });
@@ -115,18 +113,27 @@ describe("unwrap", () => {
 
 describe("chaining", () => {
     it("composes map, andThen and unwrapOr without nesting if (err) blocks", () => {
-        const result = andThen(map(okResult(), (v) => v * 2), (v) =>
-            v > 40 ? { ok: true as const, data: v } : errResult()
+        const result = andThen(
+            map(okResult(), (v) => v * 2),
+            (v) => (v > 40 ? { ok: true as const, data: v } : errResult()),
         );
         expect(unwrapOr(result, 0)).toBe(42);
-        expect(unwrapOr(andThen(errResult(), (v) => ({ ok: true as const, data: v })), 0)).toBe(0);
+        expect(
+            unwrapOr(
+                andThen(errResult(), (v) => ({ ok: true as const, data: v })),
+                0,
+            ),
+        ).toBe(0);
     });
 
     it("chains across changing value types", () => {
-        const labeled = andThen(map(okResult(), (v) => `n${v}`), (s) => ({
-            ok: true as const,
-            data: s.length,
-        }));
+        const labeled = andThen(
+            map(okResult(), (v) => `n${v}`),
+            (s) => ({
+                ok: true as const,
+                data: s.length,
+            }),
+        );
         expect(unwrapOr(labeled, 0)).toBe(3);
     });
 });
