@@ -20,6 +20,78 @@ export function normalizeError(error: unknown): Error {
 }
 
 /**
+ * The reason a signal aborted with.
+ *
+ * Returns `signal.reason` as-is. A signal aborted without an explicit
+ * reason has none, so fall back to a fresh `AbortError` instead of
+ * returning `undefined` (mirrors the `p-timeout` fallback).
+ *
+ * @internal - Not part of the public API.
+ */
+export function abortReason(signal: AbortSignal): unknown {
+    return signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
+}
+
+function noop(): void {}
+
+/**
+ * Mark a promise handled without awaiting it.
+ *
+ * Used on the early-return paths (already-aborted signal, invalid
+ * `toTimeout` delay) so a later rejection of the un-awaited promise
+ * does not surface as an unhandled rejection.
+ *
+ * @internal - Not part of the public API.
+ */
+export function markHandled(promise: Promise<unknown>): void {
+    promise.catch(noop);
+}
+
+/**
+ * Race a promise against an AbortSignal.
+ *
+ * - No signal: the promise is returned untouched.
+ * - Already-aborted signal: rejects with the abort reason
+ *   immediately, without awaiting the promise.
+ * - Abort while waiting: rejects with `signal.reason`.
+ * - The promise settles first: its outcome is returned unchanged.
+ *
+ * The abort listener is removed on every settle path, so a waited-on
+ * promise never leaks a listener onto a long-lived signal.
+ *
+ * @internal - Not part of the public API.
+ */
+export function awaitWithSignal<T>(promise: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+    if (signal === undefined) {
+        return promise;
+    }
+    if (signal.aborted) {
+        markHandled(promise);
+        return Promise.reject(abortReason(signal));
+    }
+    return new Promise<T>((resolve, reject) => {
+        const cleanup = (): void => {
+            signal.removeEventListener("abort", onAbort);
+        };
+        const onAbort = (): void => {
+            cleanup();
+            reject(abortReason(signal));
+        };
+        signal.addEventListener("abort", onAbort, { once: true });
+        promise.then(
+            (value) => {
+                cleanup();
+                resolve(value);
+            },
+            (error) => {
+                cleanup();
+                reject(error);
+            },
+        );
+    });
+}
+
+/**
  * Attach context fields to a copy of an error.
  *
  * The original error is never mutated. The copy keeps the original

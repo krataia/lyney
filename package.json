@@ -1,6 +1,6 @@
 {
   "name": "lyney",
-  "version": "2.0.1",
+  "version": "2.2.0",
   "description": "Tiny zero-dependency TypeScript helpers that turn promise rejections into [error, data] tuples and { ok } results — no try/catch required.",
   "type": "module",
   "private": false,
@@ -98,6 +98,17 @@
       },
       "default": "./dist/result.js"
     },
+    "./timeout": {
+      "import": {
+        "types": "./dist/timeout.d.ts",
+        "default": "./dist/timeout.js"
+      },
+      "require": {
+        "types": "./dist/timeout.d.cts",
+        "default": "./dist/timeout.cjs"
+      },
+      "default": "./dist/timeout.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -113,6 +124,7 @@
     "build": "tsup",
     "check:package": "npm pack --dry-run && publint --strict && attw --pack . --profile node16",
     "dev": "tsup --watch",
+    "lint": "biome check .",
     "prepublishOnly": "npm run build && npm run check:package",
     "publish": "npm publish",
     "publish:major": "npm version major && npm publish",
@@ -125,7 +137,9 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "^2.6.10",
     "@size-limit/preset-app": "^14.3.0",
+    "@types/node": "^24.19.4",
     "publint": "^0.3.25",
     "size-limit": "^14.3.0",
     "tsup": "^8.5.1",

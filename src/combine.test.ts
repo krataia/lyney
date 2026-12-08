@@ -16,11 +16,7 @@ describe("toAll", () => {
 
     it("fails fast: the error slot holds the first rejection", async () => {
         const first = new Error("first");
-        const [err, values] = await toAll([
-            Promise.resolve(1),
-            Promise.reject(first),
-            Promise.resolve(3),
-        ]);
+        const [err, values] = await toAll([Promise.resolve(1), Promise.reject(first), Promise.resolve(3)]);
         expect(values).toBeNull();
         expect(err).toBe(first);
     });
@@ -55,11 +51,7 @@ describe("toResultAll", () => {
 
 describe("toAllSettled", () => {
     it("reports every outcome and never rejects", async () => {
-        const results = await toAllSettled([
-            Promise.resolve(1),
-            Promise.reject(new Error("boom")),
-            Promise.resolve(3),
-        ]);
+        const results = await toAllSettled([Promise.resolve(1), Promise.reject(new Error("boom")), Promise.resolve(3)]);
         expect(results).toHaveLength(3);
         expect(results[0]).toEqual({ ok: true, data: 1 });
         expect(results[1].ok).toBe(false);
@@ -98,10 +90,7 @@ describe("toAllSettled", () => {
 
 describe("toResultAllSettled", () => {
     it("always resolves to { ok: true, data: results }", async () => {
-        const result = await toResultAllSettled([
-            Promise.resolve(1),
-            Promise.reject(new Error("boom")),
-        ]);
+        const result = await toResultAllSettled([Promise.resolve(1), Promise.reject(new Error("boom"))]);
         expect(result.ok).toBe(true);
         if (result.ok) {
             expect(result.data).toHaveLength(2);

@@ -26,10 +26,7 @@ export function mapErr<T, E, F>(result: Result<T, E>, fn: (error: E) => F): Resu
  * `fn` returns a `Result`, and the result is flattened — never
  * a nested `Result<Result<…>>`.
  */
-export function andThen<T, E, U, F>(
-    result: Result<T, E>,
-    fn: (value: T) => Result<U, F>
-): Result<U, E | F> {
+export function andThen<T, E, U, F>(result: Result<T, E>, fn: (value: T) => Result<U, F>): Result<U, E | F> {
     return result.ok ? fn(result.data) : result;
 }
 
@@ -38,10 +35,7 @@ export function andThen<T, E, U, F>(
  * its error to produce a replacement `Result`; otherwise pass the
  * success through untouched.
  */
-export function orElse<T, E, U, F>(
-    result: Result<T, E>,
-    fn: (error: E) => Result<U, F>
-): Result<T | U, F> {
+export function orElse<T, E, U, F>(result: Result<T, E>, fn: (error: E) => Result<U, F>): Result<T | U, F> {
     return result.ok ? result : fn(result.error);
 }
 
@@ -49,10 +43,7 @@ export function orElse<T, E, U, F>(
  * Consume a `Result` exhaustively: exactly one of the two handlers
  * runs, and both must return the same type.
  */
-export function match<T, E, R>(
-    result: Result<T, E>,
-    handlers: { ok: (value: T) => R; err: (error: E) => R }
-): R {
+export function match<T, E, R>(result: Result<T, E>, handlers: { ok: (value: T) => R; err: (error: E) => R }): R {
     return result.ok ? handlers.ok(result.data) : handlers.err(result.error);
 }
 
