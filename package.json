@@ -18,6 +18,9 @@
     "README.md"
   ],
   "sideEffects": false,
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
