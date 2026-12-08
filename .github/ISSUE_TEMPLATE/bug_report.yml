@@ -1,0 +1,42 @@
+name: Bug report
+description: Report something lyney does wrong
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: lyney version
+      placeholder: e.g. 2.1.0
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: e.g. 24.22.1
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The smallest code that shows the bug. Use `to`, `toAll`, `trySync` or whichever function is involved.
+      placeholder: |
+        import { to } from "lyney";
+        const [err, data] = await to(Promise.reject(null));
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What should have happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What happened instead? Paste the error message or output.
+    validations:
+      required: true
