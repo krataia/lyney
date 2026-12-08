@@ -17,7 +17,7 @@ pnpm add lyney
 bun add lyney
 ```
 
-Requires Node 20+ or a modern browser. TypeScript 5.0+ recommended.
+Requires Node 24+ or a modern browser. TypeScript 5.0+ recommended.
 
 ## Quick start
 
@@ -86,7 +86,7 @@ const [err] = await toCtx(fetchUser("u1"), {
 if (err) console.error(err.message, err.action, err.userId);
 ```
 
-This mutates the error object. Use it for small projects where that trade-off is acceptable.
+Context is attached to a copy of the error; the original error is not mutated.
 
 ```ts
 export async function toCtx<T, E = Error, X extends object = {}>(
@@ -119,7 +119,7 @@ export async function toResult<T, E = Error>(
 
 ### `toResultCtx(promise, context)`
 
-Like `toResult`, but attaches extra fields to the error. Like `toCtx`, it mutates the error object.
+Like `toResult`, but attaches extra fields to the error. Context is attached to a copy of the error; the original error is not mutated.
 
 ```ts
 import { toResultCtx } from "lyney";
@@ -179,7 +179,7 @@ console.log(userResult.data, ordersResult.data);
 
 ## Requirements
 
-- Node 20+ or a modern browser
+- Node 24+ or a modern browser
 - TypeScript 5.0+ recommended for full type checking
 - No runtime dependencies and no Node-only APIs
 
