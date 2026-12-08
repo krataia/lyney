@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussion
+    url: https://github.com/krataia/lyney/issues/new?template=feature_request.yml
+    about: Ask a question or discuss an idea using the feature-request form. GitHub Discussions is not enabled for this repository.
+  - name: Security issue
+    url: https://github.com/krataia/lyney/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue — see SECURITY.md.
