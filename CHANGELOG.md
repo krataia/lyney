@@ -10,6 +10,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `CHANGELOG.md` in Keep a Changelog format.
+- `toAll` and `toResultAll`: combine several promises, failing fast
+  like `Promise.all`, preserving the input tuple in the result type.
+- `toAllSettled` and `toResultAllSettled`: one result per promise,
+  never rejecting, like `Promise.allSettled`.
+- `trySync`: capture a throwing synchronous function as a tuple,
+  normalizing non-`Error` throws like `to()`.
+- Standalone `Result` helpers over the plain `{ ok }` object: `map`,
+  `mapErr`, `andThen`, `orElse`, `match`, `unwrapOr`, `unwrapOrElse`
+  and `unwrap` (escape hatch).
+- Subpath imports: `lyney/to`, `lyney/to-result`, `lyney/all`,
+  `lyney/try-sync` and `lyney/result`, each with ESM, CJS and types.
+- Vitest runtime and type tests, a post-build smoke test, a
+  `size-limit` budget (root 2 kB, each family 1 kB, min+gz), and
+  `publint` + `@arethetypeswrong/cli` packaging gates in CI.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue and
+  pull-request templates, and a GitHub Actions CI workflow.
+- `package.json` metadata: description, keywords, license, author,
+  repository, homepage and bugs links.
 
 ### Fixed
 
@@ -24,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Split `src/` by feature family (`to`, `to-result`, `combine`,
+  `try-sync`, `result`, plus shared `types` and `internal` modules)
+  with a named-re-export root barrel; the public API is unchanged.
+- `package.json` `exports` now lists every subpath with types-first
+  conditions nested under `import` / `require`.
 - Rewrote `README.md` for clarity and accuracy: corrected the package name
   and import path from `@krataib/lyney` to `lyney`, added an API reference
   table, examples, a comparison with alternatives, and requirements.
