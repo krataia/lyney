@@ -39,7 +39,7 @@ console.log(user.name);
 - Zero runtime dependencies
 - ESM and CJS builds with full TypeScript types
 - Two styles: a tuple `[error, data]` or a result object `{ ok, data | error }`
-- Small footprint — the built ESM output is 740 B
+- Small footprint — the built ESM output is 1.67 KB
 - No global pollution and no `Promise.prototype` extension
 
 ## API
